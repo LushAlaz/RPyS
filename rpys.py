@@ -1,8 +1,9 @@
-from flask import Flask, redirect, request, session, make_response, render_template
+from flask import Flask, redirect, request, make_response, render_template
 from flask_bcrypt import Bcrypt
 from secrets import token_urlsafe
 from html import escape
 from os.path import isfile
+from random import randint
 import atexit
 import csv
 
@@ -24,6 +25,21 @@ def get_leaderboard(filename):
 def checkifValueInUsers(key, value):
     return any([x[key] == value for x in wins_leaderboard])
 
+def BLAZING_FAST_RPS_HOLY_SHIT(p1, p2):
+    print(f"{p1} vs {p2}, {(p1 - p2) % 3}")
+    return (p1 - p2) % 3
+
+def add_win(session_id):
+    if not checkifValueInUsers("session", session_id):
+        return -1 # session id does not exist
+    
+    entry = [i for i in wins_leaderboard if i["session"] == session_id]
+    if len(entry) > 0:
+        wins_leaderboard[wins_leaderboard.index(entry[0])]["wins"] += 1
+        wins_leaderboard.sort(reverse=True, key=lambda d:int(d["wins"]))
+        return str(wins_leaderboard[wins_leaderboard.index(entry[0])]["wins"])
+    else:
+        return -2 # sid exists but user doesnt? wtf?
 
 app = Flask(__name__)
 bcrypt = Bcrypt(app)
@@ -40,12 +56,32 @@ def index():
        return redirect("/game")
 
 
-@app.route('/game')
+@app.route('/game', methods=["GET", "POST"])
 def game():
     if request.cookies.get("session") == None:
        return redirect("/login")
-    return render_template("game.html")
+    if request.method == "GET":
+        return render_template("game.html")
+    elif request.method == "POST":
+        try:
+            choice = int(request.get_data(as_text=True))
+        except ValueError:
+            return "Bad Request", 400
 
+        winner = BLAZING_FAST_RPS_HOLY_SHIT(choice, randint(0, 2))
+        
+        if winner == 1:
+            # the player won! update their wins
+            wins = add_win(request.cookies.get("session"))
+            return str(wins), 200
+        elif winner == 2:
+            # the computer won
+            return str(-1), 200
+        else:
+            # no one won
+            return str(0), 200
+    else:
+        return "Not supported", 405
 
 @app.route('/login', methods=["GET", "POST"])
 def login():

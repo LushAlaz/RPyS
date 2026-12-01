@@ -1,7 +1,6 @@
 # RPyS
 
 A basic web game of Rock Paper Scissors, complete with an account system, leaderboards, and the worst anticheat physically developable.
-<br><sub>except for Watchdog ;)</sub>
 
 Made with Python, HTML, horrible JS, even worse templating, and love 💖
 

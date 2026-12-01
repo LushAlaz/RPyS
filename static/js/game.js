@@ -59,33 +59,34 @@ function pickRandomAndCompare(playerOption, computerOption) {
             break;
     }
 }
-async function sendWin() {
-    let response = await fetch("/win", { method: "POST" })
+async function sendGameAndGetResult(p1) {
+    let response = await fetch("/game", { method: "POST", body: p1 })
     if (!response.ok) {
         statusFlash.style.color = "red"
         statusFlash.innerText = await response.text()
         return
     }
 
-    let winCount = await response.text()
-    statusFlash.style.color = "black"
-    statusFlash.innerText = `The computer picked ${computerOption}, you win!\nYou now have ${winCount} wins.`
+    let res = await response.text()
+    return res
+    
 }
-function onButtonClick(playerOption) {
-    computerOption = Math.floor(Math.random() * 3)
-    result = pickRandomAndCompare(playerOption, computerOption)
-    console.log(arguments)
-    computerOption = convertOptionToString(computerOption)
-    if (result == 1) {
-        sendWin()
-    }
-    else if (result == 0) {
+async function onButtonClick(playerOption) {
+    let result = await sendGameAndGetResult(playerOption).then((res) => +res)
+    if (result > 0) {
+        // we won!!!!!!! woo
+        let computerOption = ((playerOption - 1) % 3)
         statusFlash.style.color = "black"
-        statusFlash.innerText = `The computer picked ${computerOption}, you lose!`
+        statusFlash.innerText = `${convertOptionToString(playerOption)} beats ${convertOptionToString(computerOption)}, you win!\n You now have ${result} wins.`
+    }
+    else if (result == -1) {
+        let computerOption = ((playerOption + 1) % 3)
+        statusFlash.style.color = "black"
+        statusFlash.innerText = `${convertOptionToString(computerOption)} beats ${convertOptionToString(playerOption)}, you lose.`
     }
     else {
         statusFlash.style.color = "black"
-        statusFlash.innerText = `The computer picked ${computerOption}, game tied!`
+        statusFlash.innerText = `You both picked ${convertOptionToString(playerOption)}, game tied!`
     }
 }
 
